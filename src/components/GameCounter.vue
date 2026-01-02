@@ -1,27 +1,129 @@
-<script setup lang="">
-const isActive = true
+<script setup>
+import JSConfetti from 'js-confetti'
+import { ref, watch, computed } from 'vue'
+import { getRandomNumbers } from '@/utils/randomNumbers'
+
+const { minNumber, maxNumber } = defineProps({
+  minNumber: {
+    type: [Number, String],
+    required: true,
+  },
+  maxNumber: {
+    type: Number,
+    required: true,
+  },
+  example: {
+    type: Object,
+    default: () => ({
+      name: 'Enrique',
+    }),
+  },
+})
+
+const { initialRandomNumber, numberToGuess } = getRandomNumbers({ maxNumber, minNumber })
+
+const jsConfetti = new JSConfetti()
+
+const counter = ref(initialRandomNumber)
+
+const win = ref(false)
+
+const increment = () => {
+  if (maxNumber === counter.value) return
+  counter.value++
+}
+
+const decrement = () => {
+  if (counter.value === minNumber) return
+  counter.value--
+}
+
+watch(counter, () => {
+  if (counter.value === numberToGuess) {
+    // lanzar confety
+    jsConfetti.addConfetti()
+    win.value = true
+  }
+})
+
+const styleButton = computed(() => {
+  return win.value
+    ? {
+        backgroundColor: 'green',
+        cursor: 'not-allowed',
+      }
+    : {}
+})
 </script>
 
 <template>
-  <button>menos</button>
-  <span class="counter" :class="{ 'counter--active': isActive }" style="font-size: 4rem"
-    >contador: <span>0</span></span
-  >
-  <button>más</button>
+  <div class="counter-game">
+    <span class="number">{{ counter }}</span>
+    <div class="button-group">
+      <button :disabled="win" :style="styleButton" @click="decrement">-</button>
+      <button :disabled="win" :style="styleButton" @click="increment">+</button>
+    </div>
+  </div>
 </template>
 
 <style scoped lang="scss">
-button {
-  background-color: red;
+.counter-game {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1rem;
 }
-.counter {
+
+.number {
+  font-size: 5rem;
   font-weight: bold;
-  font-size: 2rem;
-  & > span {
-    color: green;
-  }
+  color: white;
+  opacity: 0.9;
+  transition: all 0.3s ease-in-out;
+  text-shadow: 2px 2px 4px rgba(0, 0, 0, 0.2);
+  text-align: center;
 }
-.counter--active {
-  color: aqua;
+
+.number:hover {
+  transform: scale(1.1);
+  color: rgb(219, 234, 254);
+}
+
+.button-group {
+  display: flex;
+  gap: 1rem;
+}
+
+.clue {
+  position: absolute;
+  top: 1rem;
+  right: 1rem;
+  border-radius: 50%;
+  width: 2rem;
+  height: 2rem;
+  background-color: transparent;
+  color: white;
+  border: 2px solid white;
+  font-weight: bold;
+  cursor: pointer;
+}
+
+/* Estilos botones */
+button {
+  width: 4rem;
+  height: 4rem;
+  font-size: 2rem;
+  border-radius: 1rem;
+  background-color: rgba(119, 170, 251, 0.914);
+  color: white;
+  border: none;
+  box-shadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1),
+    0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  cursor: pointer;
+}
+
+button:hover:not(:disabled) {
+  background-color: rgba(26, 77, 188, 0.7);
 }
 </style>
